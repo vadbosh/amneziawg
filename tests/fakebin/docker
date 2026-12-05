@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Fake docker for tests: records its argv as one line in $FAKE_DOCKER_LOG.
+# Read-only probes answer like a healthy host so the code runs without Docker:
+#   inspect …          prints $FAKE_HEALTH (default healthy) when asked for
+#                      Health.Status, else $FAKE_CONTAINER_STATE (default running);
+#                      with $FAKE_HEALTH_FILE, its first line is answered and removed
+#   image inspect      exits $FAKE_IMAGE_RC (default 0)
+#   image ls           prints $FAKE_IMAGE_LS
+#   compose version    exits $FAKE_COMPOSE_VERSION_RC (default 0)
+#   exec …             prints $FAKE_EXEC_OUT, exits $FAKE_EXEC_RC (default 0)
+# Everything else exits $FAKE_DOCKER_RC (default 0) and prints nothing.
+printf '%s\n' "$*" >>"${FAKE_DOCKER_LOG:?FAKE_DOCKER_LOG not set}"
+# compose: `config --hash amneziawg` prints "amneziawg $FAKE_COMPOSE_HASH"
+# (default h1); `up` also logs "env: VPN_PORT=… GO=…", the values compose
+# would interpolate. The container's config-hash label is $FAKE_CONTAINER_HASH
+# (default h1), so the two differ only when a test sets one of them.
+if [[ "${1:-}" == compose ]]; then
+	case "$*" in
+	*" config --hash "*)
+		printf 'amneziawg %s\n' "${FAKE_COMPOSE_HASH:-h1}"
+		exit 0
+		;;
+	*" up "* | *" up")
+		printf 'env: VPN_PORT=%s GO=%s\n' "${VPN_PORT:-}" "${AMNEZIAWG_GO_VERSION:-}" >>"$FAKE_DOCKER_LOG"
+		;;
+	esac
+fi
+# The neighbour OpenVPN: `ps -a --format` lists $FAKE_PS_NAMES; its env comes
+# from $FAKE_OVPN_ENV, `port <name>` from $FAKE_OVPN_PORT. `port amneziawg`
+# prints $FAKE_AWG_PORT, by default the mapping of $VPN_PORT.
+case "${1:-}" in
+ps)
+	printf '%s\n' "${FAKE_PS_NAMES:-}"
+	exit 0
+	;;
+port)
+	if [[ "${2:-}" == amneziawg ]]; then
+		printf '%s\n' "${FAKE_AWG_PORT-51820/udp -> 0.0.0.0:${VPN_PORT:-}}"
+	else
+		printf '%s\n' "${FAKE_OVPN_PORT:-}"
+	fi
+	exit 0
+	;;
+esac
+case "${1:-} ${2:-}" in
+"inspect "*)
+	case "$*" in
+	*Config.Env*)
+		printf '%s\n' "${FAKE_OVPN_ENV:-}"
+		exit 0
+		;;
+	*config-hash*)
+		printf '%s\n' "${FAKE_CONTAINER_HASH:-h1}"
+		exit 0
+		;;
+	*Health.Status*)
+		if [[ -n "${FAKE_HEALTH_FILE:-}" && -s "$FAKE_HEALTH_FILE" ]]; then
+			head -n1 "$FAKE_HEALTH_FILE"
+			sed -i 1d "$FAKE_HEALTH_FILE"
+		else
+			printf '%s\n' "${FAKE_HEALTH:-healthy}"
+		fi
+		;;
+	*) printf '%s\n' "${FAKE_CONTAINER_STATE:-running}" ;;
+	esac
+	exit 0
+	;;
+"image inspect") exit "${FAKE_IMAGE_RC:-0}" ;;
+"image ls")
+	printf '%s\n' "${FAKE_IMAGE_LS-local/amneziawg:v3.1.20261116-v3.1.20260812}"
+	exit 0
+	;;
+"compose version") exit "${FAKE_COMPOSE_VERSION_RC:-0}" ;;
+"exec "*)
+	printf '%s' "${FAKE_EXEC_OUT:-}"
+	exit "${FAKE_EXEC_RC:-0}"
+	;;
+esac
+# run --rm -i <image> qrencode … — prints "QR:" plus the first stdin line;
+# exits $FAKE_QR_RC (default 0), printing nothing when it is non-zero.
+if [[ "${1:-}" == run && "$*" == *" qrencode "* ]]; then
+	if [[ "${FAKE_QR_RC:-0}" != 0 ]]; then
+		cat >/dev/null
+		exit "$FAKE_QR_RC"
+	fi
+	printf 'QR:%s\n' "$(head -n1)"
+	exit 0
+fi
+# run --rm [-i] <image> awg genkey|genpsk|pubkey — fake keys: genkey and genpsk
+# print fk<n>= with a counter in $T, pubkey prints pub- plus its stdin.
+if [[ "${1:-}" == run && "$*" == *" awg "* ]]; then
+	case "${@: -1}" in
+	genkey | genpsk)
+		n=$(($(cat "$T/fake_key_n" 2>/dev/null || echo 0) + 1))
+		printf '%s' "$n" >"$T/fake_key_n"
+		printf 'fk%d=\n' "$n"
+		;;
+	pubkey) printf 'pub-%s\n' "$(cat)" ;;
+	esac
+	exit "${FAKE_DOCKER_RC:-0}"
+fi
+exit "${FAKE_DOCKER_RC:-0}"

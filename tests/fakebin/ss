@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake ss: prints $FAKE_SS_OUT (lines of `ss -Hlun`).
+printf '%s\n' "${FAKE_SS_OUT:-}"

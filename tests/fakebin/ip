@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake ip: `ip route` prints $FAKE_IP_ROUTE.
+[[ "${1:-}" == route ]] && printf '%s\n' "${FAKE_IP_ROUTE:-}"
+exit 0

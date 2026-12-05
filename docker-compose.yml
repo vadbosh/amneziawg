@@ -1,0 +1,29 @@
+# Run with: docker compose --env-file vpn.env <command> (./awgvpn does this).
+# The project name is fixed, so it never depends on the directory and never
+# collides with ovpn's compose project. No env_file: only what container/*.sh
+# reads is passed, so an unrelated vpn.env edit does not recreate the container.
+name: amneziawg
+
+services:
+  amneziawg:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        AMNEZIAWG_GO_VERSION: ${AMNEZIAWG_GO_VERSION:?AMNEZIAWG_GO_VERSION must be set in vpn.env}
+        AMNEZIAWG_TOOLS_VERSION: ${AMNEZIAWG_TOOLS_VERSION:?AMNEZIAWG_TOOLS_VERSION must be set in vpn.env}
+    image: local/amneziawg:${AMNEZIAWG_GO_VERSION}-${AMNEZIAWG_TOOLS_VERSION}
+    container_name: amneziawg
+    ports:
+      - "${VPN_PORT:?VPN_PORT must be set}:51820/udp"
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - "/dev/net/tun"
+    sysctls:
+      - net.ipv4.ip_forward=1
+    restart: unless-stopped
+    environment:
+      VPN_SUBNET: ${VPN_SUBNET:?VPN_SUBNET must be set}
+    volumes:
+      - ./awg-data:/etc/amneziawg

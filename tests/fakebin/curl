@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Fake curl: prints $FAKE_CURL_OUT, exits $FAKE_CURL_RC (default 0).
+printf '%s\n' "${FAKE_CURL_OUT:-}"
+exit "${FAKE_CURL_RC:-0}"

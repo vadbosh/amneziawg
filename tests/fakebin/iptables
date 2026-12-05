@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fake iptables for tests: prints $FAKE_IPTABLES_OUT, exits $FAKE_IPTABLES_RC
+# (default 0). Default output carries the DOCKER jump of a healthy host.
+printf '%s\n' "${FAKE_IPTABLES_OUT--A PREROUTING -m addrtype --dst-type LOCAL -j DOCKER}"
+exit "${FAKE_IPTABLES_RC:-0}"
