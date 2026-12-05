@@ -238,6 +238,10 @@ it is dropped. Without that, a client's IPv6 traffic would go around the VPN.
 | `VPN_ROUTES` | empty; `doctor` warns if it is set | required |
 | `VPN_DNS` | defaults to `1.1.1.1,8.8.8.8` | required: the internal network's DNS |
 
+Each mode in detail — what goes through the tunnel, what the host needs,
+installing and switching, checks: [doc/mode-full.md](doc/mode-full.md),
+[doc/mode-internal.md](doc/mode-internal.md).
+
 ## Speed
 
 The server runs `amneziawg-go`, which encrypts in user space, so the speed
