@@ -159,3 +159,16 @@ test_doctor_peer_without_address() {
 	assert_contains "$(line addresses)" "fail addresses"
 	assert_contains "$(line addresses)" "no address file: phone"
 }
+test_doctor_internal_dns_outside_routes() {
+	ready
+	set_env_key MODE internal "$T/vpn.env"
+	set_env_key VPN_ROUTES 10.0.0.0/16 "$T/vpn.env"
+	set_env_key VPN_DNS "10.0.0.2,1.1.1.1" "$T/vpn.env"
+	doc
+	assert_contains "$(line mode)" "warn mode"
+	assert_contains "$(line mode)" "1.1.1.1"
+	assert_not_contains "$(line mode)" "10.0.0.2,"
+	set_env_key VPN_DNS 10.0.0.2 "$T/vpn.env"
+	doc
+	assert_contains "$(line mode)" "ok mode: internal"
+}

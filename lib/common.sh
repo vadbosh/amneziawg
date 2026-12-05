@@ -330,6 +330,10 @@ validate_env() {
 			valid_cidr "$item" || die "VPN_ROUTES has an invalid CIDR: '$item'"
 			cidr_check_network "VPN_ROUTES entry" "$item"
 			((${item#*/} != 0)) || die "VPN_ROUTES contains '$item' — the default route 0.0.0.0/0 is not allowed in MODE=internal; use MODE=full for all traffic"
+			# The client's own subnet inside a route: the server would send replies
+			# for that route into the tunnel, and the devices would not reach it.
+			! cidr_overlap "$VPN_SUBNET" "$item" ||
+				die "VPN_SUBNET $VPN_SUBNET overlaps VPN_ROUTES $item — pick a VPN_SUBNET outside the internal networks"
 		done < <(csv_items "$VPN_ROUTES")
 	fi
 	while IFS= read -r item; do

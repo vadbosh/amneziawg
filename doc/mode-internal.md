@@ -46,14 +46,16 @@ around blocking of public sites: those go past the tunnel.
 | `VPN_ROUTES` | the internal networks, comma-separated CIDRs: `10.0.0.0/16,192.168.10.0/24` | required; each one a network address (`10.0.0.0/16`, not `10.0.0.5/16`); `0.0.0.0/0` is refused — that is `MODE=full` |
 | `VPN_DNS` | the internal DNS servers, comma-separated IPv4 addresses | required, IPv4 |
 
-Two rules `awgvpn` does not check:
+Two more rules:
 
-- **`VPN_DNS` must lie inside `VPN_ROUTES`.** The device sends DNS queries to
+- **`VPN_SUBNET` must not overlap `VPN_ROUTES`.** The devices' own addresses
+  inside a route would break that route for them. Every command refuses such
+  a `vpn.env` and names the route.
+- **`VPN_DNS` should lie inside `VPN_ROUTES`.** The device sends DNS queries to
   `VPN_DNS`; an address outside `VPN_ROUTES` goes past the tunnel, and an
-  internal DNS server is rarely reachable from outside.
-- **`VPN_SUBNET` must not overlap `VPN_ROUTES`.** `install` picks a
-  `VPN_SUBNET` clear of the host's routes, but one set by hand is not compared
-  with `VPN_ROUTES`.
+  internal DNS server is rarely reachable from outside. `doctor` warns and
+  names each such server. A public resolver there is a valid choice when
+  internal names are not needed, so this is a warning, not an error.
 
 `./awgvpn suggest` prints the private networks in the host's routing table
 and the host's DNS servers: a starting point for both settings.

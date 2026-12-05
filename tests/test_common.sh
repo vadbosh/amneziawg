@@ -181,3 +181,10 @@ test_load_env_ignores_unknown_keys() {
 	[[ "$PATH" != /nowhere ]] || fail "PATH overwritten"
 	assert_contains "$(<"$T/err")" "CONTAINER"
 }
+test_internal_rejects_subnet_inside_routes() {
+	base_env
+	MODE=internal VPN_DNS=10.0.0.2 VPN_ROUTES=10.0.0.0/8
+	assert_fails_with "VPN_SUBNET 10.30.0.0/24 overlaps VPN_ROUTES 10.0.0.0/8" validate_env
+	VPN_ROUTES=10.0.0.0/16
+	validate_env
+}

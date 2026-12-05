@@ -64,11 +64,28 @@ doctor_users() {
 }
 
 doctor_mode() {
+	local dns route outside=() inside
 	if [[ "$MODE" == full && -n "$(csv_items "${VPN_ROUTES:-}")" ]]; then
 		doc_report warn mode "MODE=full ignores VPN_ROUTES (all traffic goes through the VPN)"
-	else
-		doc_report ok mode "$MODE"
+		return 0
 	fi
+	# In internal mode a DNS server outside VPN_ROUTES is asked past the
+	# tunnel: fine for a public resolver, useless for internal names.
+	if [[ "$MODE" == internal ]]; then
+		while IFS= read -r dns; do
+			inside=0
+			while IFS= read -r route; do
+				ip_in_cidr "$dns" "$route" && inside=1
+			done < <(csv_items "$VPN_ROUTES")
+			((inside)) || outside+=("$dns")
+		done < <(csv_items "$VPN_DNS")
+		if ((${#outside[@]})); then
+			doc_report warn mode "internal: VPN_DNS ${outside[*]} outside VPN_ROUTES — asked past the tunnel, internal names will not resolve through it"
+			doc_hint "edit VPN_DNS or VPN_ROUTES in vpn.env, then ./awgvpn up" "see doc/mode-internal.md"
+			return 0
+		fi
+	fi
+	doc_report ok mode "$MODE"
 }
 
 doctor_installed() {
