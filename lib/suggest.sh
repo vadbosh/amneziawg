@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # awgvpn suggest — vpn.env values for this host, and the OpenVPN neighbour.
-# The neighbour is any container whose name starts with "openvpn": "openvpn"
-# from ovpn-installer, "openvpn-full" from the older template. Its subnet
+# The neighbour is an OpenVPN server in Docker on this host: any container
+# whose name starts with "openvpn", such as the one ovpn-installer runs. Its subnet
 # lives only inside its container, never in the host routes, so it is asked
 # for explicitly. Everything here only reads the neighbour.
 
@@ -17,7 +17,7 @@ neighbour_names() {
 }
 
 # neighbour_subnets — the client subnet of each neighbour: VPN_SUBNET from its
-# environment, or the ovpn default 10.20.0.0/24 when it sets none.
+# environment, or 10.20.0.0/24 (the ovpn-installer default) when it sets none.
 neighbour_subnets() {
 	local name s
 	while IFS= read -r name; do

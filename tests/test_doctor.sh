@@ -93,7 +93,7 @@ test_doctor_neighbour_overlap() {
 }
 test_doctor_neighbour_same_port() {
 	ready
-	FAKE_PS_NAMES=openvpn-full FAKE_OVPN_ENV="VPN_SUBNET=10.250.0.0/24"
+	FAKE_PS_NAMES=openvpn-udp FAKE_OVPN_ENV="VPN_SUBNET=10.250.0.0/24"
 	FAKE_OVPN_PORT="1194/udp -> 0.0.0.0:$(grep '^VPN_PORT=' "$T/vpn.env" | cut -d= -f2)"
 	export FAKE_PS_NAMES FAKE_OVPN_ENV FAKE_OVPN_PORT
 	doc
@@ -101,10 +101,10 @@ test_doctor_neighbour_same_port() {
 }
 test_doctor_neighbour_ok() {
 	ready
-	FAKE_PS_NAMES=openvpn-full FAKE_OVPN_ENV="VPN_SUBNET=10.250.0.0/24" FAKE_OVPN_PORT="1194/udp -> 0.0.0.0:1194"
+	FAKE_PS_NAMES=openvpn-udp FAKE_OVPN_ENV="VPN_SUBNET=10.250.0.0/24" FAKE_OVPN_PORT="1194/udp -> 0.0.0.0:1194"
 	export FAKE_PS_NAMES FAKE_OVPN_ENV FAKE_OVPN_PORT
 	doc
-	assert_contains "$(line neighbour)" "ok neighbour: openvpn-full"
+	assert_contains "$(line neighbour)" "ok neighbour: openvpn-udp"
 }
 test_doctor_port_not_published() {
 	ready

@@ -5,7 +5,7 @@
 detect_public_ip() { printf '198.51.100.7'; }
 
 with_neighbour() {
-	FAKE_PS_NAMES=$'web\nopenvpn-full'
+	FAKE_PS_NAMES=$'web\nopenvpn-udp'
 	FAKE_OVPN_ENV=$'PATH=/usr/bin\nVPN_SUBNET=10.30.0.0/24\nVPN_PORT=1194'
 	FAKE_OVPN_PORT=$'1194/udp -> 0.0.0.0:1194\n1194/udp -> [::]:1194'
 	export FAKE_PS_NAMES FAKE_OVPN_ENV FAKE_OVPN_PORT
@@ -20,7 +20,7 @@ test_neighbour_absent() {
 }
 test_neighbour_found_by_prefix() {
 	with_neighbour
-	assert_eq "$(neighbour_names)" "openvpn-full"
+	assert_eq "$(neighbour_names)" "openvpn-udp"
 	assert_eq "$(neighbour_subnets)" "10.30.0.0/24"
 	assert_eq "$(neighbour_ports)" "1194"
 }

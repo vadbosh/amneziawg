@@ -1,6 +1,6 @@
 # Run with: docker compose --env-file vpn.env <command> (./awgvpn does this).
 # The project name is fixed, so it never depends on the directory and never
-# collides with ovpn's compose project. No env_file: only what container/*.sh
+# collides with another compose project. No env_file: only what container/*.sh
 # reads is passed, so an unrelated vpn.env edit does not recreate the container.
 name: amneziawg
 

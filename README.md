@@ -10,9 +10,8 @@ does not recognise. `awgvpn` uses AmneziaWG 3.1: every server gets its own
 random parameters, message headers are encrypted, and packets get random
 trailers.
 
-The server runs next to an OpenVPN server from `ovpn-installer` on the same
-host and does not touch it. When one protocol is blocked, clients still have
-the other.
+The server can run on the same host as an OpenVPN server in Docker without
+touching it. When one protocol is blocked, clients still have the other.
 
 Russian version: [README.RU.md](README.RU.md).
 
@@ -176,17 +175,22 @@ is different: set `VPN_PORT` to a port that script allows, before `install`.
 You can run `install` again. It keeps the keys, the obfuscation parameters,
 the port, the subnet and the profiles.
 
-## Next to OpenVPN
+## Next to OpenVPN in Docker
 
-`awgvpn` treats every container whose name starts with `openvpn` as the
-OpenVPN neighbour: `openvpn` from `ovpn-installer` and `openvpn-full` from the
-older template. The OpenVPN subnet exists only inside its container, so
-`awgvpn` reads it from the container's environment.
+An OpenVPN server may run in Docker on the same host, in a container whose
+name starts with `openvpn`, for example one set up by
+[ovpn-installer](https://github.com/vadbosh/ovpn-installer). Then `awgvpn`
+keeps `VPN_SUBNET` and `VPN_PORT` clear of its client subnet and its
+published port. The client subnet exists only inside that container.
+`awgvpn` reads it from the container's `VPN_SUBNET` variable, or takes
+`10.20.0.0/24` when the variable is not set.
 
-`suggest`, `install` and `doctor` make sure that the subnet and the port do
-not clash with the neighbour. `awgvpn` never stops, restarts or changes the
-OpenVPN container, its image or its files. `uninstall` removes only the
-`amneziawg` container and the `local/amneziawg` images.
+`suggest`, `install` and `doctor` run this check. `awgvpn` never stops,
+restarts or changes that container, its image or its files. `uninstall`
+removes only the `amneziawg` container and the `local/amneziawg` images.
+
+`awgvpn` does not detect another VPN outside Docker or in a container with
+another name. For such a VPN, set `VPN_SUBNET` and `VPN_PORT` by hand.
 
 ## Commands
 
