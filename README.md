@@ -111,6 +111,17 @@ The tunnel runs as a system service. The host firewall must be `nftables`, or
 `iptables` with the nft backend. On Arch, start the service yourself after
 the install.
 
+### WG Tunnel does not connect: turn off "Amnezia for all tunnels"
+
+On every platform, keep **Settings → Advanced → Amnezia for all tunnels**
+off. When it is on, WG Tunnel uses its values instead of the ones in the
+profile. An empty value there stays empty for every tunnel. The tunnel
+then sends a plain WireGuard handshake, the server drops it, and the client
+never connects. The server shows no new handshake for that device in
+`./awgvpn list`. Encryption is the same either way: the setting changes only
+the obfuscation. To check, start the tunnel and open **Live configuration**:
+it must show `Jc`, `S1` and `HeaderProtectionKey` from the profile.
+
 ### Linux without a desktop: `awg-quick`
 
 The command-line client is the AmneziaWG kernel module and `amneziawg-tools`
