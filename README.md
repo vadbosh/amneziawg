@@ -208,6 +208,7 @@ another name. For such a VPN, set `VPN_SUBNET` and `VPN_PORT` by hand.
 | `./awgvpn suggest [--write]` | proposes `vpn.env` values for this host; `--write` fills only empty values |
 | `./awgvpn rotate` | new obfuscation parameters for the server and every profile |
 | `./awgvpn upgrade [<go-tag> <tools-tag>]` | without tags, shows the current and the newest versions; with tags, builds them and switches. If the new versions do not come up, the old ones come back |
+| `./awgvpn down` | stops and removes the container. Keys, profiles and the image stay; `./awgvpn up` starts it again. Use it instead of a bare `docker compose down`, which fails here with `required variable VPN_PORT is missing a value`: compose reads `.env`, and the settings are in `vpn.env` |
 | `./awgvpn uninstall [--purge]` | removes the container and the image; `--purge` also deletes `awg-data/` and `clients/` |
 
 For details on a command: `./awgvpn <command> --help`.

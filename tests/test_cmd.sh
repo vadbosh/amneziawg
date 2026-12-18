@@ -16,7 +16,7 @@ test_dispatch_no_args_exits_2() {
 test_help_lists_every_command() {
 	local out c
 	out="$(awgvpn_dispatch help)"
-	for c in install up add qr revoke list status doctor suggest rotate upgrade uninstall; do
+	for c in install up add qr revoke list status doctor suggest rotate upgrade down uninstall; do
 		assert_contains "$out" "  $c"
 	done
 }
@@ -369,6 +369,39 @@ test_upgrade_restores_versions_when_container_down() {
 	assert_eq "$rc" "1"
 	assert_contains "$(<"$T/vpn.env")" "AMNEZIAWG_GO_VERSION=v3.1.20261116"
 	assert_contains "$(<"$T/vpn.env")" "AMNEZIAWG_TOOLS_VERSION=v3.1.20260812"
+}
+test_down_runs_compose_down_with_vpn_env() {
+	local out
+	installed "phone"
+	: >"$FAKE_DOCKER_LOG"
+	out="$(cmd_down 2>&1)"
+	assert_contains "$(<"$FAKE_DOCKER_LOG")" "--env-file $T/vpn.env"
+	assert_contains "$(<"$FAKE_DOCKER_LOG")" "docker-compose.yml down"
+	assert_not_contains "$(<"$FAKE_DOCKER_LOG")" "image rm"
+	assert_contains "$out" "./awgvpn up"
+	assert_file "$T/awg-data/obfs.env"
+	assert_file "$T/awg-data/server.key"
+	assert_file "$T/clients/phone/android.conf"
+}
+test_down_fails_when_compose_fails() {
+	local rc=0
+	installed "phone"
+	(FAKE_DOCKER_RC=1 cmd_down) >/dev/null 2>&1 || rc=$?
+	assert_eq "$rc" "1"
+}
+test_down_refuses_when_not_installed() {
+	local rc=0
+	fresh
+	(cmd_down) >/dev/null 2>&1 || rc=$?
+	assert_eq "$rc" "1"
+	[[ ! -s "$FAKE_DOCKER_LOG" ]] || fail "docker called: $(<"$FAKE_DOCKER_LOG")"
+}
+test_up_after_down_starts_the_container() {
+	installed "phone"
+	cmd_down >/dev/null 2>&1
+	: >"$FAKE_DOCKER_LOG"
+	FAKE_CONTAINER_STATE=missing cmd_up >/dev/null 2>&1
+	assert_contains "$(<"$FAKE_DOCKER_LOG")" "docker-compose.yml up -d"
 }
 test_uninstall_keeps_data() {
 	installed "phone"

@@ -2,7 +2,7 @@
 # The awgvpn commands and their dispatcher. Needs every lib/*.sh sourced and
 # ROOT_DIR set (the awgvpn script does both).
 
-AWGVPN_COMMANDS="install up add qr revoke mv list status doctor suggest rotate upgrade uninstall"
+AWGVPN_COMMANDS="install up add qr revoke mv list status doctor suggest rotate upgrade down uninstall"
 
 awgvpn_usage() {
 	cat <<'EOF'
@@ -23,6 +23,8 @@ Commands:
   suggest [--write]         propose vpn.env values for this host
   rotate                    new obfuscation parameters; rewrites every profile
   upgrade [<go> <tools>]    show versions, or build and switch to the given tags
+  down                      stop and remove the container; keys, profiles and
+                            image stay, ./awgvpn up starts it again
   uninstall [--purge]       remove the container and image (--purge: also data)
   help                      this text
 
@@ -45,6 +47,7 @@ awgvpn_cmd_usage() {
 	suggest) echo "Usage: awgvpn suggest [--write] — --write stores the values in vpn.env" ;;
 	rotate) echo "Usage: awgvpn rotate — every client must import the rewritten profile" ;;
 	upgrade) echo "Usage: awgvpn upgrade [<amneziawg-go tag> <amneziawg-tools tag>]" ;;
+	down) echo "Usage: awgvpn down — docker compose down with vpn.env; keeps keys, profiles and the image; ./awgvpn up starts it again" ;;
 	uninstall) echo "Usage: awgvpn uninstall [--purge] — --purge also deletes awg-data/ and clients/" ;;
 	esac
 }
@@ -603,6 +606,15 @@ cmd_upgrade() {
 		die "The new versions did not come up — back on $old_go / $old_tools"
 	fi
 	printf 'Running amneziawg-go %s, amneziawg-tools %s\n' "$go" "$tools"
+}
+
+# cmd_down — the container stops and is removed; nothing else changes. A bare
+# `docker compose down` in this directory fails: compose reads .env, and the
+# values live in vpn.env. The next `up` finds no container and starts it.
+cmd_down() {
+	require_installed
+	compose down || die "docker compose down failed — see the output above"
+	printf 'Stopped and removed the %s container; keys and profiles stay. Start it again: ./awgvpn up\n' "$CONTAINER"
 }
 
 # cmd_uninstall [--purge] — remove this container and the amneziawg images

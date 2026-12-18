@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-18
+
+- `./awgvpn down` stops and removes the container and keeps keys, profiles
+  and the image; `./awgvpn up` starts it again. A bare
+  `docker compose down` fails in the install directory with
+  `required variable VPN_PORT is missing a value`, because compose reads
+  `.env` and the settings are in `vpn.env`.
+
 ## 0.2.0 — 2026-12-05
 
 - Users and devices. Each user gets one client per device of the new
